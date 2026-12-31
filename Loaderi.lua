@@ -21,7 +21,6 @@ Library.Theme = {
     Accent = Color3.fromRGB(183, 243, 74)
 }
 
--- Common Lucide icon asset IDs (Roblox sprite/icon sheets or Lucide mappings)
 local LucideIcons = {
     home = "rbxassetid://10723407389",
     eye = "rbxassetid://10723346959",
@@ -37,7 +36,8 @@ local LucideIcons = {
     users = "rbxassetid://10734980286",
     trash = "rbxassetid://10747362241",
     layers = "rbxassetid://10723424505",
-    sliders = "rbxassetid://10734963400"
+    sliders = "rbxassetid://10734963400",
+    check = "rbxassetid://10709790644"
 }
 
 local function Create(class, props)
@@ -53,15 +53,25 @@ local function Create(class, props)
     return inst
 end
 
-local function MakeIcon(parent, iconName, sizePx, color)
-    local id = LucideIcons[string.lower(iconName or "")] or iconName
+local function ResolveIconId(iconName)
+    if not iconName then return nil end
+    local id = LucideIcons[string.lower(iconName)] or iconName
+    if typeof(id) == "string" and string.find(id, "rbxassetid://", 1, true) then
+        return id
+    end
+    return nil
+end
+
+local function MakeIcon(parent, iconName, sizePx, color, pos)
+    local id = ResolveIconId(iconName)
     local holder = Create("Frame", {
         Size = UDim2.new(0, sizePx, 0, sizePx),
+        Position = pos or UDim2.new(0, 0, 0, 0),
         BackgroundTransparency = 1,
         Parent = parent
     })
 
-    if typeof(id) == "string" and string.find(id, "rbxassetid://", 1, true) then
+    if id then
         local img = Create("ImageLabel", {
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
@@ -73,10 +83,9 @@ local function MakeIcon(parent, iconName, sizePx, color)
         return holder, img
     end
 
-    -- Minimal geometric fallback if a custom symbol string is passed
     local dot = Create("Frame", {
-        Size = UDim2.new(0, math.max(4, math.floor(sizePx * 0.4)), 0, math.max(4, math.floor(sizePx * 0.4))),
-        Position = UDim2.new(0.5, -math.max(2, math.floor(sizePx * 0.2)), 0.5, -math.max(2, math.floor(sizePx * 0.2))),
+        Size = UDim2.new(0, math.max(4, math.floor(sizePx * 0.45)), 0, math.max(4, math.floor(sizePx * 0.45))),
+        Position = UDim2.new(0.5, -math.max(2, math.floor(sizePx * 0.225)), 0.5, -math.max(2, math.floor(sizePx * 0.225))),
         BackgroundColor3 = color or Library.Theme.Accent,
         BorderSizePixel = 0,
         Parent = holder
@@ -85,7 +94,6 @@ local function MakeIcon(parent, iconName, sizePx, color)
     return holder, dot
 end
 
--- Smooth damped dragging using RenderStepped
 local function MakeSmoothDraggable(handle, target, smoothness)
     smoothness = smoothness or 18
     local dragging = false
@@ -149,7 +157,8 @@ function Library:CreateWindow(config)
     config = config or {}
     local titleText = config.Title or "SkidHub"
     local subtitleText = config.Subtitle or "Made By e_corp"
-    local size = config.Size or UDim2.new(0, 540, 0, 330)
+    local size = config.Size or UDim2.new(0, 560, 0, 330)
+    local showLoader = (config.Loader ~= false)
 
     local parentGui = GetParentGui()
     local existing = parentGui:FindFirstChild("CompactSidebarUI")
@@ -164,6 +173,7 @@ function Library:CreateWindow(config)
         Parent = parentGui
     })
 
+    -- Main Window
     local Main = Create("Frame", {
         Name = "Main",
         Size = size,
@@ -171,11 +181,13 @@ function Library:CreateWindow(config)
         BackgroundColor3 = self.Theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
+        Visible = not showLoader,
         Parent = ScreenGui
     })
     Create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = Main })
     Create("UIStroke", { Color = self.Theme.Stroke, Thickness = 1, Parent = Main })
 
+    local mainScale = Create("UIScale", { Scale = showLoader and 0.94 or 1, Parent = Main })
     local setMainPos = MakeSmoothDraggable(Main, Main, 20)
 
     -- Minimized Pill
@@ -191,6 +203,7 @@ function Library:CreateWindow(config)
     })
     Create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = MiniPill })
     Create("UIStroke", { Color = self.Theme.Stroke, Thickness = 1, Parent = MiniPill })
+    local pillScale = Create("UIScale", { Scale = 0.9, Parent = MiniPill })
     MakeSmoothDraggable(MiniPill, MiniPill, 20)
 
     local dot = Create("Frame", {
@@ -214,10 +227,45 @@ function Library:CreateWindow(config)
         Parent = MiniPill
     })
 
+    local isAnimatingToggle = false
+    local function SetWindowOpen(open)
+        if isAnimatingToggle then return end
+        isAnimatingToggle = true
+
+        if open then
+            pillScale.Scale = 1
+            local outTween = TweenService:Create(pillScale, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.88 })
+            outTween:Play()
+            outTween.Completed:Connect(function()
+                MiniPill.Visible = false
+                setMainPos(UDim2.new(0.5, -size.X.Offset / 2, 0.5, -size.Y.Offset / 2))
+                mainScale.Scale = 0.94
+                Main.Visible = true
+                local inTween = TweenService:Create(mainScale, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
+                inTween:Play()
+                inTween.Completed:Connect(function()
+                    isAnimatingToggle = false
+                end)
+            end)
+        else
+            mainScale.Scale = 1
+            local outTween = TweenService:Create(mainScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.94 })
+            outTween:Play()
+            outTween.Completed:Connect(function()
+                Main.Visible = false
+                pillScale.Scale = 0.88
+                MiniPill.Visible = true
+                local inTween = TweenService:Create(pillScale, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
+                inTween:Play()
+                inTween.Completed:Connect(function()
+                    isAnimatingToggle = false
+                end)
+            end)
+        end
+    end
+
     MiniPill.MouseButton1Click:Connect(function()
-        MiniPill.Visible = false
-        setMainPos(UDim2.new(0.5, -size.X.Offset / 2, 0.5, -size.Y.Offset / 2))
-        Main.Visible = true
+        SetWindowOpen(true)
     end)
 
     -- Compact Sidebar
@@ -339,20 +387,27 @@ function Library:CreateWindow(config)
         Position = UDim2.new(0, sidebarWidth, 0, 0),
         BackgroundColor3 = self.Theme.Background,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
         Parent = Main
     })
 
     local Header = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 40),
+        Size = UDim2.new(1, 0, 0, 42),
         BackgroundTransparency = 1,
         Parent = ContentArea
     })
 
-    local _, ActiveIconImg = MakeIcon(Header, "home", 14, Library.Theme.Accent)
-    ActiveIconImg.Position = UDim2.new(0, 14, 0.5, -7)
+    -- Properly centered icon holder on left of active tab title
+    local ActiveIconHolder, ActiveIconImg = MakeIcon(
+        Header,
+        "home",
+        14,
+        Library.Theme.Accent,
+        UDim2.new(0, 14, 0.5, -7)
+    )
 
     local ActiveTitle = Create("TextLabel", {
-        Size = UDim2.new(0, 150, 1, 0),
+        Size = UDim2.new(0, 160, 1, 0),
         Position = UDim2.new(0, 34, 0, 0),
         BackgroundTransparency = 1,
         Text = "Home",
@@ -398,22 +453,170 @@ function Library:CreateWindow(config)
     })
     Create("UICorner", { CornerRadius = UDim.new(0, 5), Parent = CollapseBtn })
     Create("UIStroke", { Color = self.Theme.Stroke, Thickness = 1, Parent = CollapseBtn })
-    local _, CollapseIcon = MakeIcon(CollapseBtn, "minimize", 12, Library.Theme.SubText)
-    CollapseIcon.Position = UDim2.new(0, 6, 0, 6)
+    MakeIcon(CollapseBtn, "minimize", 12, Library.Theme.SubText, UDim2.new(0.5, -6, 0.5, -6))
 
     CollapseBtn.MouseButton1Click:Connect(function()
-        Main.Visible = false
-        MiniPill.Visible = true
+        SetWindowOpen(false)
     end)
 
+    -- PageHost with left/right breathing room so groupboxes never touch or clip edges
     local PageHost = Create("Frame", {
-        Size = UDim2.new(1, -24, 1, -46),
-        Position = UDim2.new(0, 12, 0, 42),
+        Size = UDim2.new(1, -28, 1, -48),
+        Position = UDim2.new(0, 14, 0, 44),
         BackgroundTransparency = 1,
+        ClipsDescendants = true,
         Parent = ContentArea
     })
 
-    local Window = { Tabs = {}, FirstTab = true }
+    local Window = {
+        Tabs = {},
+        FirstTab = true,
+        Toggle = function(_, state)
+            if state == nil then
+                SetWindowOpen(not Main.Visible)
+            else
+                SetWindowOpen(state)
+            end
+        end
+    }
+
+    -- Startup Loader Card (matches screenshot 2)
+    if showLoader then
+        local loaderW, loaderH = 380, 190
+        local LoaderCard = Create("Frame", {
+            Name = "LoaderCard",
+            Size = UDim2.new(0, loaderW, 0, loaderH),
+            Position = UDim2.new(0.5, -loaderW / 2, 0.5, -loaderH / 2),
+            BackgroundColor3 = self.Theme.Background,
+            BorderSizePixel = 0,
+            ClipsDescendants = true,
+            Parent = ScreenGui
+        })
+        Create("UICorner", { CornerRadius = UDim.new(0, 10), Parent = LoaderCard })
+        Create("UIStroke", { Color = self.Theme.Stroke, Thickness = 1, Parent = LoaderCard })
+
+        Create("TextLabel", {
+            Size = UDim2.new(0, 200, 0, 20),
+            Position = UDim2.new(0, 82, 0, 18),
+            BackgroundTransparency = 1,
+            Text = titleText,
+            TextColor3 = self.Theme.Text,
+            TextSize = 15,
+            Font = Enum.Font.GothamBold,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Parent = LoaderCard
+        })
+
+        Create("TextLabel", {
+            Size = UDim2.new(0, 200, 0, 16),
+            Position = UDim2.new(0, 82, 0, 38),
+            BackgroundTransparency = 1,
+            Text = subtitleText,
+            TextColor3 = self.Theme.SubText,
+            TextSize = 11,
+            Font = Enum.Font.Gotham,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Parent = LoaderCard
+        })
+
+        local pctLabel = Create("TextLabel", {
+            Size = UDim2.new(0, 60, 0, 20),
+            Position = UDim2.new(1, -78, 0, 24),
+            BackgroundTransparency = 1,
+            Text = "0%",
+            TextColor3 = self.Theme.SubText,
+            TextSize = 12,
+            Font = Enum.Font.GothamMedium,
+            TextXAlignment = Enum.TextXAlignment.Right,
+            Parent = LoaderCard
+        })
+
+        Create("Frame", {
+            Size = UDim2.new(1, -36, 0, 1),
+            Position = UDim2.new(0, 18, 0, 66),
+            BackgroundColor3 = self.Theme.Stroke,
+            BorderSizePixel = 0,
+            Parent = LoaderCard
+        })
+
+        local steps = {
+            "Preparing interface",
+            "Loading icons",
+            "Almost there"
+        }
+        local stepRows = {}
+        for i, stepText in ipairs(steps) do
+            local yPos = 76 + (i - 1) * 28
+            local row = Create("Frame", {
+                Size = UDim2.new(1, -36, 0, 24),
+                Position = UDim2.new(0, 18, 0, yPos),
+                BackgroundTransparency = 1,
+                Parent = LoaderCard
+            })
+            local _, sIcon = MakeIcon(row, "check", 13, Library.Theme.Accent, UDim2.new(0, 4, 0.5, -6.5))
+            sIcon.ImageTransparency = 1
+
+            local sLbl = Create("TextLabel", {
+                Size = UDim2.new(1, -30, 1, 0),
+                Position = UDim2.new(0, 26, 0, 0),
+                BackgroundTransparency = 1,
+                Text = stepText,
+                TextColor3 = Library.Theme.SubText,
+                TextSize = 12,
+                Font = Enum.Font.GothamMedium,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                Parent = row
+            })
+            stepRows[i] = { Icon = sIcon, Label = sLbl }
+        end
+
+        local barTrack = Create("Frame", {
+            Size = UDim2.new(1, 0, 0, 3),
+            Position = UDim2.new(0, 0, 1, -3),
+            BackgroundColor3 = self.Theme.Surface,
+            BorderSizePixel = 0,
+            Parent = LoaderCard
+        })
+        local barFill = Create("Frame", {
+            Size = UDim2.new(0, 0, 1, 0),
+            BackgroundColor3 = self.Theme.Accent,
+            BorderSizePixel = 0,
+            Parent = barTrack
+        })
+
+        task.spawn(function()
+            local milestones = {
+                { pct = 35, step = 1, waitTime = 0.25 },
+                { pct = 70, step = 2, waitTime = 0.25 },
+                { pct = 85, step = 3, waitTime = 0.25 },
+                { pct = 100, step = 3, waitTime = 0.2 }
+            }
+            for _, m in ipairs(milestones) do
+                pctLabel.Text = tostring(m.pct) .. "%"
+                TweenService:Create(barFill, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                    Size = UDim2.new(m.pct / 100, 0, 1, 0)
+                }):Play()
+                if stepRows[m.step] then
+                    TweenService:Create(stepRows[m.step].Icon, TweenInfo.new(0.15), { ImageTransparency = 0 }):Play()
+                    stepRows[m.step].Label.TextColor3 = Library.Theme.Text
+                end
+                task.wait(m.waitTime)
+            end
+
+            local fadeOut = TweenService:Create(LoaderCard, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                Size = UDim2.new(0, loaderW, 0, 0)
+            })
+            fadeOut:Play()
+            fadeOut.Completed:Wait()
+            LoaderCard:Destroy()
+
+            mainScale.Scale = 0.94
+            Main.Visible = true
+            TweenService:Create(mainScale, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                Scale = 1
+            }):Play()
+        end)
+    end
 
     SearchInput:GetPropertyChangedSignal("Text"):Connect(function()
         local q = string.lower(SearchInput.Text)
@@ -433,6 +636,14 @@ function Library:CreateWindow(config)
         local isFirst = self.FirstTab
         self.FirstTab = false
 
+        if isFirst then
+            ActiveTitle.Text = name
+            local initId = ResolveIconId(iconName)
+            if ActiveIconImg:IsA("ImageLabel") and initId then
+                ActiveIconImg.Image = initId
+            end
+        end
+
         local TabBtn = Create("TextButton", {
             Size = UDim2.new(1, 0, 0, 28),
             BackgroundColor3 = Library.Theme.Surface,
@@ -443,8 +654,13 @@ function Library:CreateWindow(config)
         })
         Create("UICorner", { CornerRadius = UDim.new(0, 6), Parent = TabBtn })
 
-        local _, TabIconImg = MakeIcon(TabBtn, iconName, 13, isFirst and Library.Theme.Accent or Library.Theme.SubText)
-        TabIconImg.Position = UDim2.new(0, 9, 0, 7.5)
+        local _, TabIconImg = MakeIcon(
+            TabBtn,
+            iconName,
+            13,
+            isFirst and Library.Theme.Accent or Library.Theme.SubText,
+            UDim2.new(0, 9, 0.5, -6.5)
+        )
 
         local TabLbl = Create("TextLabel", {
             Size = UDim2.new(1, -30, 1, 0),
@@ -474,7 +690,11 @@ function Library:CreateWindow(config)
             SortOrder = Enum.SortOrder.LayoutOrder,
             Parent = Page
         })
-        Create("UIPadding", { PaddingBottom = UDim.new(0, 10), Parent = Page })
+        Create("UIPadding", {
+            PaddingRight = UDim.new(0, 4),
+            PaddingBottom = UDim.new(0, 10),
+            Parent = Page
+        })
 
         local tabObj = {
             Name = name,
@@ -489,8 +709,8 @@ function Library:CreateWindow(config)
 
         TabBtn.MouseButton1Click:Connect(function()
             ActiveTitle.Text = name
-            local newId = LucideIcons[string.lower(iconName)] or iconName
-            if ActiveIconImg:IsA("ImageLabel") and typeof(newId) == "string" and string.find(newId, "rbxassetid://", 1, true) then
+            local newId = ResolveIconId(iconName)
+            if ActiveIconImg:IsA("ImageLabel") and newId then
                 ActiveIconImg.Image = newId
             end
 
@@ -508,7 +728,6 @@ function Library:CreateWindow(config)
 
         local Tab = {}
 
-        -- Helper to attach controls to any parent container (Section or Groupbox)
         local function BuildControls(parentHolder, searchTag)
             local Controls = {}
 
@@ -564,7 +783,7 @@ function Library:CreateWindow(config)
                 })
 
                 Create("TextLabel", {
-                    Size = UDim2.new(1, -46, 1, 0),
+                    Size = UDim2.new(1, -44, 1, 0),
                     Position = UDim2.new(0, 2, 0, 0),
                     BackgroundTransparency = 1,
                     Text = text,
@@ -572,6 +791,7 @@ function Library:CreateWindow(config)
                     TextSize = 11,
                     Font = Enum.Font.GothamMedium,
                     TextXAlignment = Enum.TextXAlignment.Left,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
                     Parent = row
                 })
 
@@ -694,7 +914,6 @@ function Library:CreateWindow(config)
             return Controls
         end
 
-        -- Section (header + optional groupboxes or direct controls)
         function Tab:AddSection(sectionTitle)
             local sectionFrame = Create("Frame", {
                 Size = UDim2.new(1, 0, 0, 0),
@@ -703,7 +922,7 @@ function Library:CreateWindow(config)
                 Parent = Page
             })
 
-            local sectionLayout = Create("UIListLayout", {
+            Create("UIListLayout", {
                 Padding = UDim.new(0, 6),
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 Parent = sectionFrame
@@ -722,14 +941,13 @@ function Library:CreateWindow(config)
 
             table.insert(tabObj.Searchables, { Inst = secHeader, Key = sectionTitle })
 
-            -- Row container that holds side-by-side Groupboxes
             local currentRow = nil
             local currentRowCount = 0
 
             local Section = BuildControls(sectionFrame, sectionTitle)
 
             function Section:AddGroupbox(boxTitle, columns)
-                columns = columns or 2
+                columns = math.max(1, columns or 2)
                 if not currentRow or currentRowCount >= columns then
                     currentRow = Create("Frame", {
                         Size = UDim2.new(1, 0, 0, 0),
@@ -737,7 +955,7 @@ function Library:CreateWindow(config)
                         BackgroundTransparency = 1,
                         Parent = sectionFrame
                     })
-                    local rowList = Create("UIListLayout", {
+                    Create("UIListLayout", {
                         FillDirection = Enum.FillDirection.Horizontal,
                         Padding = UDim.new(0, 8),
                         SortOrder = Enum.SortOrder.LayoutOrder,
@@ -747,7 +965,10 @@ function Library:CreateWindow(config)
                 end
                 currentRowCount += 1
 
-                local widthScale = (1 / columns) - 0.01
+                -- Exact scale math with padding deduction so boxes never squish or overflow
+                local gapTotal = 8 * (columns - 1)
+                local widthScale = (1 - (gapTotal / 390)) / columns
+
                 local box = Create("Frame", {
                     Size = UDim2.new(widthScale, 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
@@ -767,6 +988,7 @@ function Library:CreateWindow(config)
                     TextSize = 11,
                     Font = Enum.Font.GothamBold,
                     TextXAlignment = Enum.TextXAlignment.Left,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
                     Parent = box
                 })
 
