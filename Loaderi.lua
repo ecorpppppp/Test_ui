@@ -10,50 +10,60 @@ local LocalPlayer = Players.LocalPlayer
 local Library = {}
 
 Library.Presets = {
-    Neverlose = {
-        Background = Color3.fromRGB(13, 15, 20),
-        Sidebar = Color3.fromRGB(17, 20, 27),
-        Surface = Color3.fromRGB(22, 26, 36),
-        Groupbox = Color3.fromRGB(19, 23, 31),
-        Stroke = Color3.fromRGB(36, 43, 58),
-        Text = Color3.fromRGB(238, 242, 250),
-        SubText = Color3.fromRGB(128, 138, 158),
-        Accent = Color3.fromRGB(59, 158, 255)
+    Violet = {
+        Background = Color3.fromRGB(12, 12, 15),
+        Sidebar = Color3.fromRGB(15, 15, 19),
+        Surface = Color3.fromRGB(22, 21, 28),
+        Groupbox = Color3.fromRGB(18, 17, 23),
+        Stroke = Color3.fromRGB(36, 34, 46),
+        Text = Color3.fromRGB(242, 240, 248),
+        SubText = Color3.fromRGB(134, 129, 152),
+        Accent = Color3.fromRGB(167, 107, 255)
+    },
+    Blade = {
+        Background = Color3.fromRGB(11, 11, 14),
+        Sidebar = Color3.fromRGB(14, 14, 18),
+        Surface = Color3.fromRGB(20, 20, 26),
+        Groupbox = Color3.fromRGB(16, 16, 21),
+        Stroke = Color3.fromRGB(32, 32, 42),
+        Text = Color3.fromRGB(240, 242, 248),
+        SubText = Color3.fromRGB(130, 134, 152),
+        Accent = Color3.fromRGB(124, 92, 255)
+    },
+    Sketch = {
+        Background = Color3.fromRGB(13, 12, 12),
+        Sidebar = Color3.fromRGB(16, 14, 14),
+        Surface = Color3.fromRGB(24, 19, 19),
+        Groupbox = Color3.fromRGB(19, 16, 16),
+        Stroke = Color3.fromRGB(44, 30, 30),
+        Text = Color3.fromRGB(244, 239, 239),
+        SubText = Color3.fromRGB(148, 132, 132),
+        Accent = Color3.fromRGB(239, 51, 51)
+    },
+    Cloudy = {
+        Background = Color3.fromRGB(12, 14, 18),
+        Sidebar = Color3.fromRGB(15, 17, 22),
+        Surface = Color3.fromRGB(21, 25, 33),
+        Groupbox = Color3.fromRGB(17, 20, 27),
+        Stroke = Color3.fromRGB(33, 40, 54),
+        Text = Color3.fromRGB(238, 242, 248),
+        SubText = Color3.fromRGB(128, 138, 156),
+        Accent = Color3.fromRGB(59, 130, 246)
     },
     Lime = {
-        Background = Color3.fromRGB(14, 14, 14),
-        Sidebar = Color3.fromRGB(16, 16, 16),
-        Surface = Color3.fromRGB(23, 23, 23),
-        Groupbox = Color3.fromRGB(20, 20, 20),
-        Stroke = Color3.fromRGB(38, 38, 38),
-        Text = Color3.fromRGB(240, 240, 240),
-        SubText = Color3.fromRGB(140, 140, 140),
+        Background = Color3.fromRGB(13, 14, 13),
+        Sidebar = Color3.fromRGB(15, 16, 15),
+        Surface = Color3.fromRGB(22, 24, 21),
+        Groupbox = Color3.fromRGB(18, 20, 18),
+        Stroke = Color3.fromRGB(35, 39, 34),
+        Text = Color3.fromRGB(240, 244, 238),
+        SubText = Color3.fromRGB(134, 142, 132),
         Accent = Color3.fromRGB(183, 243, 74)
-    },
-    Rose = {
-        Background = Color3.fromRGB(15, 13, 16),
-        Sidebar = Color3.fromRGB(19, 16, 20),
-        Surface = Color3.fromRGB(26, 22, 28),
-        Groupbox = Color3.fromRGB(22, 18, 24),
-        Stroke = Color3.fromRGB(46, 36, 48),
-        Text = Color3.fromRGB(244, 240, 244),
-        SubText = Color3.fromRGB(150, 138, 148),
-        Accent = Color3.fromRGB(244, 63, 94)
-    },
-    Purple = {
-        Background = Color3.fromRGB(14, 13, 19),
-        Sidebar = Color3.fromRGB(18, 16, 25),
-        Surface = Color3.fromRGB(24, 21, 33),
-        Groupbox = Color3.fromRGB(20, 18, 28),
-        Stroke = Color3.fromRGB(44, 38, 60),
-        Text = Color3.fromRGB(242, 240, 248),
-        SubText = Color3.fromRGB(145, 138, 164),
-        Accent = Color3.fromRGB(168, 85, 247)
     }
 }
 
 Library.Theme = {}
-for k, v in pairs(Library.Presets.Neverlose) do
+for k, v in pairs(Library.Presets.Violet) do
     Library.Theme[k] = v
 end
 
@@ -79,7 +89,10 @@ local LucideIcons = {
     palette = "rbxassetid://10734910187",
     keyboard = "rbxassetid://10723416765",
     key = "rbxassetid://10723416652",
-    save = "rbxassetid://10734941499"
+    save = "rbxassetid://10734941499",
+    zap = "rbxassetid://10734983868",
+    box = "rbxassetid://10709782957",
+    cpu = "rbxassetid://10709819149"
 }
 
 local function NormalizeConfig(cfg)
@@ -254,14 +267,14 @@ end
 function Library:CreateWindow(rawConfig)
     local cfg = NormalizeConfig(rawConfig)
 
-    local titleText = tostring(Pick(cfg, { "Title", "Name", "HubTitle" }, "NeverloseUI"))
-    local subtitleText = tostring(Pick(cfg, { "Description", "Subtitle", "SubTitle" }, "v2.0"))
+    local titleText = tostring(Pick(cfg, { "Title", "Name", "HubTitle" }, "EVALATE"))
+    local subtitleText = tostring(Pick(cfg, { "Description", "Subtitle", "SubTitle" }, "Luau Suite"))
     local loadingTitleText = tostring(Pick(cfg, { "LoadingTitle", "LoaderTitle" }, titleText))
     local showLoader = Pick(cfg, { "Loader", "ShowLoader", "Loading" }, true) ~= false
 
     local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
     local defaultMobileSize = UDim2.new(0, 520, 0, 285)
-    local defaultDesktopSize = UDim2.new(0, 680, 0, 410)
+    local defaultDesktopSize = UDim2.new(0, 720, 0, 430)
 
     local explicitSize = ParseSize(Pick(cfg, { "Size" }, nil), nil)
     local mobileSize = ParseSize(Pick(cfg, { "MobileSize", "PhoneSize" }, nil), defaultMobileSize)
@@ -269,14 +282,14 @@ function Library:CreateWindow(rawConfig)
     local size = explicitSize or (isMobile and mobileSize or desktopSize)
 
     local openDuration = tonumber(Pick(cfg, { "OpenTime", "OpenSpeed", "ToggleOpenTime" }, 0.34)) or 0.34
-    local closeDuration = tonumber(Pick(cfg, { "CloseTime", "CloseSpeed", "ToggleCloseTime" }, 0.30)) or 0.30
+    local closeDuration = tonumber(Pick(cfg, { "CloseTime", "CloseSpeed", "ToggleCloseTime" }, 0.28)) or 0.28
 
     local parentGui = GetParentGui()
-    local existing = parentGui:FindFirstChild("NeverloseStyleUI")
+    local existing = parentGui:FindFirstChild("ReferenceSuiteUI")
     if existing then existing:Destroy() end
 
     local ScreenGui = Create("ScreenGui", {
-        Name = "NeverloseStyleUI",
+        Name = "ReferenceSuiteUI",
         ResetOnSpawn = false,
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
         Parent = parentGui
@@ -288,7 +301,7 @@ function Library:CreateWindow(rawConfig)
     end
 
     local defaultOpenPos = GetCenteredPos(size)
-    local pillSize = UDim2.new(0, 152, 0, 30)
+    local pillSize = UDim2.new(0, 156, 0, 30)
     local pillDefaultPos = UDim2.new(0.5, -pillSize.X.Offset / 2, 0, 8)
     local savedOpenPos = defaultOpenPos
 
@@ -442,7 +455,7 @@ function Library:CreateWindow(rawConfig)
     })
 
     -- Sidebar
-    local sidebarWidth = isMobile and 136 or 158
+    local sidebarWidth = isMobile and 140 or 164
     local Sidebar = Create("Frame", {
         Name = "Sidebar",
         Size = UDim2.new(0, sidebarWidth, 1, 0),
@@ -460,9 +473,18 @@ function Library:CreateWindow(rawConfig)
         Parent = Sidebar
     })
 
+    local brandAccentBar = Create("Frame", {
+        Size = UDim2.new(0, 3, 0, 16),
+        Position = UDim2.new(0, 10, 0, 12),
+        BackgroundColor3 = Library.Theme.Accent,
+        BorderSizePixel = 0,
+        Parent = Sidebar
+    })
+    Create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = brandAccentBar })
+
     local sideTitle = Create("TextLabel", {
-        Size = UDim2.new(1, -18, 0, 16),
-        Position = UDim2.new(0, 12, 0, 11),
+        Size = UDim2.new(1, -26, 0, 16),
+        Position = UDim2.new(0, 18, 0, 11),
         BackgroundTransparency = 1,
         Text = titleText,
         TextColor3 = self.Theme.Text,
@@ -473,8 +495,8 @@ function Library:CreateWindow(rawConfig)
     })
 
     local sideSub = Create("TextLabel", {
-        Size = UDim2.new(1, -18, 0, 13),
-        Position = UDim2.new(0, 12, 0, 26),
+        Size = UDim2.new(1, -26, 0, 13),
+        Position = UDim2.new(0, 18, 0, 26),
         BackgroundTransparency = 1,
         Text = subtitleText,
         TextColor3 = self.Theme.SubText,
@@ -580,20 +602,22 @@ function Library:CreateWindow(rawConfig)
     )
 
     local ActiveTitle = Create("TextLabel", {
-        Size = UDim2.new(0, 160, 1, 0),
+        Size = UDim2.new(0, 240, 1, 0),
         Position = UDim2.new(0, 34, 0, 0),
         BackgroundTransparency = 1,
+        RichText = true,
         Text = "Home",
         TextColor3 = self.Theme.Text,
-        TextSize = 13,
+        TextSize = 12,
         Font = Enum.Font.GothamBold,
         TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
         Parent = Header
     })
 
     local SearchFrame = Create("Frame", {
-        Size = UDim2.new(0, 130, 0, 24),
-        Position = UDim2.new(1, -166, 0.5, -12),
+        Size = UDim2.new(0, 142, 0, 24),
+        Position = UDim2.new(1, -178, 0.5, -12),
         BackgroundColor3 = self.Theme.Surface,
         BorderSizePixel = 0,
         Parent = Header
@@ -605,7 +629,7 @@ function Library:CreateWindow(rawConfig)
         Size = UDim2.new(1, -12, 1, 0),
         Position = UDim2.new(0, 6, 0, 0),
         BackgroundTransparency = 1,
-        PlaceholderText = "Search",
+        PlaceholderText = "Search modules...",
         PlaceholderColor3 = self.Theme.SubText,
         Text = "",
         TextColor3 = self.Theme.Text,
@@ -673,7 +697,6 @@ function Library:CreateWindow(rawConfig)
             savedOpenPos = Main.Position
             local targetPos = MiniPill.Visible and desiredPillPos or pillDefaultPos
 
-            -- Hide contents immediately so they never flash while morphing into the pill
             Sidebar.Visible = false
             ContentArea.Visible = false
 
@@ -707,9 +730,18 @@ function Library:CreateWindow(rawConfig)
     MiniPill.MouseButton1Click:Connect(function() SetWindowOpen(true) end)
     CollapseBtn.MouseButton1Click:Connect(function() SetWindowOpen(false) end)
 
-    -- Theme & Config registries
     local ThemeUpdaters = {}
     local ConfigRegistry = {}
+
+    local function FormatBreadcrumb(tabName, sectionName)
+        local subHex = ColorToHex(Library.Theme.SubText)
+        if sectionName and sectionName ~= "" then
+            return string.format('%s <font color="%s">→ %s</font>', tabName, subHex, sectionName)
+        end
+        return tabName
+    end
+
+    local currentTabObj = nil
 
     local function ApplyTheme(newTheme)
         for k, v in pairs(newTheme) do
@@ -724,6 +756,7 @@ function Library:CreateWindow(rawConfig)
 
         Sidebar.BackgroundColor3 = Library.Theme.Sidebar
         sideDivider.BackgroundColor3 = Library.Theme.Stroke
+        brandAccentBar.BackgroundColor3 = Library.Theme.Accent
         sideTitle.TextColor3 = Library.Theme.Text
         sideSub.TextColor3 = Library.Theme.SubText
 
@@ -734,6 +767,9 @@ function Library:CreateWindow(rawConfig)
 
         ContentArea.BackgroundColor3 = Library.Theme.Background
         ActiveTitle.TextColor3 = Library.Theme.Text
+        if currentTabObj then
+            ActiveTitle.Text = FormatBreadcrumb(currentTabObj.Name, currentTabObj.FirstSection)
+        end
         if ActiveIconImg:IsA("ImageLabel") then
             ActiveIconImg.ImageColor3 = Library.Theme.Accent
         end
@@ -877,24 +913,24 @@ function Library:CreateWindow(rawConfig)
 
         task.spawn(function()
             local milestones = {
-                { pct = 35, step = 1, waitTime = 0.2 },
-                { pct = 70, step = 2, waitTime = 0.2 },
-                { pct = 85, step = 3, waitTime = 0.2 },
-                { pct = 100, step = 3, waitTime = 0.16 }
+                { pct = 35, step = 1, waitTime = 0.18 },
+                { pct = 70, step = 2, waitTime = 0.18 },
+                { pct = 85, step = 3, waitTime = 0.18 },
+                { pct = 100, step = 3, waitTime = 0.14 }
             }
             for _, m in ipairs(milestones) do
                 pctLabel.Text = tostring(m.pct) .. "%"
-                TweenService:Create(barFill, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                TweenService:Create(barFill, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
                     Size = UDim2.new(m.pct / 100, 0, 1, 0)
                 }):Play()
                 if stepRows[m.step] then
-                    TweenService:Create(stepRows[m.step].Icon, TweenInfo.new(0.14), { ImageTransparency = 0 }):Play()
+                    TweenService:Create(stepRows[m.step].Icon, TweenInfo.new(0.12), { ImageTransparency = 0 }):Play()
                     stepRows[m.step].Label.TextColor3 = Library.Theme.Text
                 end
                 task.wait(m.waitTime)
             end
 
-            local fadeOut = TweenService:Create(LoaderCard, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            local fadeOut = TweenService:Create(LoaderCard, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
                 Size = UDim2.new(0, loaderW, 0, 0)
             })
             fadeOut:Play()
@@ -967,17 +1003,27 @@ function Library:CreateWindow(rawConfig)
         })
         Create("UICorner", { CornerRadius = UDim.new(0, 6), Parent = TabBtn })
 
+        -- Animated left accent pill on active tab
+        local sidePill = Create("Frame", {
+            Size = UDim2.new(0, 3, 0, isFirst and 14 or 0),
+            Position = UDim2.new(0, 3, 0.5, isFirst and -7 or 0),
+            BackgroundColor3 = Library.Theme.Accent,
+            BorderSizePixel = 0,
+            Parent = TabBtn
+        })
+        Create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = sidePill })
+
         local _, TabIconImg = MakeIcon(
             TabBtn,
             locked and "lock" or iconName,
             13,
             isFirst and Library.Theme.Accent or Library.Theme.SubText,
-            UDim2.new(0, 9, 0.5, -6.5)
+            UDim2.new(0, 11, 0.5, -6.5)
         )
 
         local TabLbl = Create("TextLabel", {
-            Size = UDim2.new(1, -30, 1, 0),
-            Position = UDim2.new(0, 27, 0, 0),
+            Size = UDim2.new(1, -32, 1, 0),
+            Position = UDim2.new(0, 29, 0, 0),
             BackgroundTransparency = 1,
             Text = name,
             TextColor3 = isFirst and Library.Theme.Text or Library.Theme.SubText,
@@ -987,8 +1033,20 @@ function Library:CreateWindow(rawConfig)
             Parent = TabBtn
         })
 
+        TabBtn.MouseEnter:Connect(function()
+            if currentTabObj and currentTabObj.Button ~= TabBtn then
+                TweenService:Create(TabBtn, TweenInfo.new(0.14), { BackgroundTransparency = 0.55 }):Play()
+            end
+        end)
+        TabBtn.MouseLeave:Connect(function()
+            if currentTabObj and currentTabObj.Button ~= TabBtn then
+                TweenService:Create(TabBtn, TweenInfo.new(0.14), { BackgroundTransparency = 1 }):Play()
+            end
+        end)
+
         local Page = Create("ScrollingFrame", {
             Size = UDim2.new(1, 0, 1, 0),
+            Position = UDim2.new(0, 0, 0, 0),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ScrollBarThickness = 2,
@@ -1009,7 +1067,6 @@ function Library:CreateWindow(rawConfig)
             Parent = Page
         })
 
-        -- Lock overlay (shows key input if a built-in Key is set; otherwise shows locked message for scripted :UnLock())
         local LockPanel = Create("Frame", {
             Size = UDim2.new(1, -6, 0, hasBuiltinKey and 148 or 96),
             Position = UDim2.new(0, 2, 0, 6),
@@ -1037,7 +1094,7 @@ function Library:CreateWindow(rawConfig)
             Size = UDim2.new(1, -24, 0, 16),
             Position = UDim2.new(0, 12, 0, 34),
             BackgroundTransparency = 1,
-            Text = hasBuiltinKey and "Enter the key to unlock this tab." or "This tab is locked. Enter your key in the Key tab to unlock it.",
+            Text = hasBuiltinKey and "Enter the key to unlock this tab." or "Locked tab. Enter your key in the Key tab to unlock.",
             TextColor3 = Library.Theme.SubText,
             TextSize = 11,
             Font = Enum.Font.Gotham,
@@ -1077,7 +1134,7 @@ function Library:CreateWindow(rawConfig)
                 Position = UDim2.new(1, -94, 0, 64),
                 BackgroundColor3 = Library.Theme.Accent,
                 Text = "Unlock",
-                TextColor3 = Color3.fromRGB(13, 15, 20),
+                TextColor3 = Color3.fromRGB(12, 12, 15),
                 TextSize = 11,
                 Font = Enum.Font.GothamBold,
                 AutoButtonColor = false,
@@ -1119,17 +1176,23 @@ function Library:CreateWindow(rawConfig)
 
         local tabObj = {
             Name = name,
+            FirstSection = nil,
             Icon = iconName,
             Button = TabBtn,
+            Pill = sidePill,
             IconObj = TabIconImg,
             Label = TabLbl,
             Page = Page,
             Searchables = {}
         }
+        if isFirst then
+            currentTabObj = tabObj
+        end
         table.insert(self.Tabs, tabObj)
 
         local function SelectThisTab()
-            ActiveTitle.Text = name
+            currentTabObj = tabObj
+            ActiveTitle.Text = FormatBreadcrumb(name, tabObj.FirstSection)
             local newId = ResolveIconId(locked and "lock" or iconName)
             if ActiveIconImg:IsA("ImageLabel") and newId then
                 ActiveIconImg.Image = newId
@@ -1137,12 +1200,28 @@ function Library:CreateWindow(rawConfig)
 
             for _, other in ipairs(self.Tabs) do
                 local active = (other == tabObj)
-                other.Page.Visible = active
-                other.Button.BackgroundTransparency = active and 0 or 1
+                other.Button.BackgroundColor3 = Library.Theme.Surface
+                TweenService:Create(other.Button, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                    BackgroundTransparency = active and 0 or 1
+                }):Play()
+                TweenService:Create(other.Pill, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                    Size = active and UDim2.new(0, 3, 0, 14) or UDim2.new(0, 3, 0, 0),
+                    Position = active and UDim2.new(0, 3, 0.5, -7) or UDim2.new(0, 3, 0.5, 0)
+                }):Play()
                 other.Label.TextColor3 = active and Library.Theme.Text or Library.Theme.SubText
                 other.Label.Font = active and Enum.Font.GothamBold or Enum.Font.GothamMedium
                 if other.IconObj:IsA("ImageLabel") then
                     other.IconObj.ImageColor3 = active and Library.Theme.Accent or Library.Theme.SubText
+                end
+
+                if active then
+                    other.Page.Position = UDim2.new(0, 12, 0, 0)
+                    other.Page.Visible = true
+                    TweenService:Create(other.Page, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                        Position = UDim2.new(0, 0, 0, 0)
+                    }):Play()
+                else
+                    other.Page.Visible = false
                 end
             end
         end
@@ -1153,6 +1232,7 @@ function Library:CreateWindow(rawConfig)
             local isSel = Page.Visible
             TabBtn.BackgroundColor3 = Library.Theme.Surface
             TabBtn.BackgroundTransparency = isSel and 0 or 1
+            sidePill.BackgroundColor3 = Library.Theme.Accent
             TabLbl.TextColor3 = isSel and Library.Theme.Text or Library.Theme.SubText
             if TabIconImg:IsA("ImageLabel") then
                 TabIconImg.ImageColor3 = isSel and Library.Theme.Accent or Library.Theme.SubText
@@ -1245,7 +1325,11 @@ function Library:CreateWindow(rawConfig)
                     Parent = boxBg
                 })
 
+                input.Focused:Connect(function()
+                    TweenService:Create(boxStroke, TweenInfo.new(0.14), { Color = Library.Theme.Accent }):Play()
+                end)
                 input.FocusLost:Connect(function(enterPressed)
+                    TweenService:Create(boxStroke, TweenInfo.new(0.14), { Color = Library.Theme.Stroke }):Play()
                     if type(callback) == "function" then
                         callback(input.Text, enterPressed)
                     end
@@ -1287,10 +1371,16 @@ function Library:CreateWindow(rawConfig)
                 Create("UICorner", { CornerRadius = UDim.new(0, 5), Parent = btn })
                 local stroke = Create("UIStroke", { Color = Library.Theme.Stroke, Thickness = 1, Parent = btn })
 
+                btn.MouseEnter:Connect(function()
+                    TweenService:Create(stroke, TweenInfo.new(0.14), { Color = Library.Theme.Accent }):Play()
+                end)
+                btn.MouseLeave:Connect(function()
+                    TweenService:Create(stroke, TweenInfo.new(0.14), { Color = Library.Theme.Stroke }):Play()
+                end)
                 btn.MouseButton1Click:Connect(function()
-                    TweenService:Create(btn, TweenInfo.new(0.07), { BackgroundColor3 = Library.Theme.Surface }):Play()
-                    task.wait(0.07)
-                    TweenService:Create(btn, TweenInfo.new(0.07), { BackgroundColor3 = Library.Theme.Background }):Play()
+                    TweenService:Create(btn, TweenInfo.new(0.08), { BackgroundColor3 = Library.Theme.Surface }):Play()
+                    task.wait(0.08)
+                    TweenService:Create(btn, TweenInfo.new(0.08), { BackgroundColor3 = Library.Theme.Background }):Play()
                     if type(callback) == "function" then callback() end
                 end)
 
@@ -1310,19 +1400,21 @@ function Library:CreateWindow(rawConfig)
                     Callback = rawCallback
                 }
                 local text = tostring(Pick(c, { "Name", "Title", "Text" }, "Toggle"))
+                local desc = tostring(Pick(c, { "Description", "Desc", "Subtext" }, ""))
                 local state = Pick(c, { "Default", "Value", "State" }, false) == true
                 local callback = Pick(c, { "Callback", "Func", "Function" }, function() end)
                 local flag = Pick(c, { "Flag", "Id" }, nil)
 
+                local hasDesc = desc ~= ""
                 local row = Create("Frame", {
-                    Size = UDim2.new(1, 0, 0, 26),
+                    Size = UDim2.new(1, 0, 0, hasDesc and 34 or 26),
                     BackgroundTransparency = 1,
                     Parent = parentHolder
                 })
 
                 local lbl = Create("TextLabel", {
-                    Size = UDim2.new(1, -44, 1, 0),
-                    Position = UDim2.new(0, 2, 0, 0),
+                    Size = UDim2.new(1, -44, 0, 15),
+                    Position = UDim2.new(0, 2, 0, hasDesc and 2 or 5.5),
                     BackgroundTransparency = 1,
                     Text = text,
                     TextColor3 = Library.Theme.Text,
@@ -1333,10 +1425,26 @@ function Library:CreateWindow(rawConfig)
                     Parent = row
                 })
 
+                local descLbl
+                if hasDesc then
+                    descLbl = Create("TextLabel", {
+                        Size = UDim2.new(1, -44, 0, 13),
+                        Position = UDim2.new(0, 2, 0, 17),
+                        BackgroundTransparency = 1,
+                        Text = desc,
+                        TextColor3 = Library.Theme.SubText,
+                        TextSize = 9,
+                        Font = Enum.Font.Gotham,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                        Parent = row
+                    })
+                end
+
                 local track = Create("TextButton", {
                     Size = UDim2.new(0, 30, 0, 16),
                     Position = UDim2.new(1, -32, 0.5, -8),
-                    BackgroundColor3 = state and Library.Theme.Accent or Color3.fromRGB(48, 54, 68),
+                    BackgroundColor3 = state and Library.Theme.Accent or Color3.fromRGB(48, 52, 64),
                     Text = "",
                     AutoButtonColor = false,
                     Parent = row
@@ -1346,7 +1454,7 @@ function Library:CreateWindow(rawConfig)
                 local knob = Create("Frame", {
                     Size = UDim2.new(0, 12, 0, 12),
                     Position = state and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6),
-                    BackgroundColor3 = state and Color3.fromRGB(13, 15, 20) or Library.Theme.Text,
+                    BackgroundColor3 = state and Color3.fromRGB(12, 12, 15) or Library.Theme.Text,
                     BorderSizePixel = 0,
                     Parent = track
                 })
@@ -1354,12 +1462,13 @@ function Library:CreateWindow(rawConfig)
 
                 local function ApplyState(newState, fireCb)
                     state = newState == true
-                    TweenService:Create(track, TweenInfo.new(0.12), {
-                        BackgroundColor3 = state and Library.Theme.Accent or Color3.fromRGB(48, 54, 68)
+                    local tInfo = TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+                    TweenService:Create(track, tInfo, {
+                        BackgroundColor3 = state and Library.Theme.Accent or Color3.fromRGB(48, 52, 64)
                     }):Play()
-                    TweenService:Create(knob, TweenInfo.new(0.12), {
+                    TweenService:Create(knob, tInfo, {
                         Position = state and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6),
-                        BackgroundColor3 = state and Color3.fromRGB(13, 15, 20) or Library.Theme.Text
+                        BackgroundColor3 = state and Color3.fromRGB(12, 12, 15) or Library.Theme.Text
                     }):Play()
                     if fireCb and type(callback) == "function" then callback(state) end
                 end
@@ -1368,6 +1477,7 @@ function Library:CreateWindow(rawConfig)
 
                 table.insert(ThemeUpdaters, function()
                     lbl.TextColor3 = Library.Theme.Text
+                    if descLbl then descLbl.TextColor3 = Library.Theme.SubText end
                     if state then track.BackgroundColor3 = Library.Theme.Accent end
                 end)
 
@@ -1381,7 +1491,7 @@ function Library:CreateWindow(rawConfig)
                         Set = function(v) ApplyState(v == true, true) end
                     }
                 end
-                table.insert(tabObj.Searchables, { Inst = row, Key = searchTag .. " " .. text })
+                table.insert(tabObj.Searchables, { Inst = row, Key = searchTag .. " " .. text .. " " .. desc })
                 return api
             end
 
@@ -1471,7 +1581,9 @@ function Library:CreateWindow(rawConfig)
                 local function SetValue(newVal, fireCb)
                     local snapped = RoundToStep(newVal)
                     local alpha = math.clamp((snapped - min) / (max - min), 0, 1)
-                    fill.Size = UDim2.new(alpha, 0, 1, 0)
+                    TweenService:Create(fill, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                        Size = UDim2.new(alpha, 0, 1, 0)
+                    }):Play()
                     valLbl.Text = tostring(snapped)
                     currentVal = snapped
                     if fireCb and type(callback) == "function" then callback(currentVal) end
@@ -1638,6 +1750,15 @@ function Library:CreateWindow(rawConfig)
                     Parent = listHolder
                 })
 
+                local function AnimateDropdown(open)
+                    expanded = open
+                    arrowLbl.Text = expanded and "⌃" or "⌄"
+                    local h = math.max(26, optLayout.AbsoluteContentSize.Y + 8)
+                    local tInfo = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+                    TweenService:Create(listHolder, tInfo, { Size = UDim2.new(1, -4, 0, expanded and h or 0) }):Play()
+                    TweenService:Create(container, tInfo, { Size = UDim2.new(1, 0, 0, expanded and (46 + h) or 44) }):Play()
+                end
+
                 local function RebuildOptions()
                     for _, ch in ipairs(listHolder:GetChildren()) do
                         if ch:IsA("TextButton") then ch:Destroy() end
@@ -1649,7 +1770,7 @@ function Library:CreateWindow(rawConfig)
                             Size = UDim2.new(1, 0, 0, 22),
                             BackgroundColor3 = isActive and Library.Theme.Accent or Library.Theme.Background,
                             Text = optStr,
-                            TextColor3 = isActive and Color3.fromRGB(13, 15, 20) or Library.Theme.Text,
+                            TextColor3 = isActive and Color3.fromRGB(12, 12, 15) or Library.Theme.Text,
                             TextSize = 11,
                             Font = isActive and Enum.Font.GothamBold or Enum.Font.Gotham,
                             AutoButtonColor = false,
@@ -1672,32 +1793,21 @@ function Library:CreateWindow(rawConfig)
                             else
                                 selectedSingle = opt
                                 chosenLbl.Text = optStr
-                                expanded = false
-                                listHolder.Size = UDim2.new(1, -4, 0, 0)
-                                container.Size = UDim2.new(1, 0, 0, 44)
-                                arrowLbl.Text = "⌄"
+                                AnimateDropdown(false)
                                 RebuildOptions()
                                 if type(callback) == "function" then callback(selectedSingle) end
                             end
                         end)
                     end
                     local h = math.max(26, optLayout.AbsoluteContentSize.Y + 8)
-                    listHolder.Size = UDim2.new(1, -4, 0, h)
+                    listHolder.Size = UDim2.new(1, -4, 0, expanded and h or 0)
                     if expanded then container.Size = UDim2.new(1, 0, 0, 46 + h) end
                 end
 
                 RebuildOptions()
 
                 dropBtn.MouseButton1Click:Connect(function()
-                    expanded = not expanded
-                    arrowLbl.Text = expanded and "⌃" or "⌄"
-                    if expanded then
-                        local h = math.max(26, optLayout.AbsoluteContentSize.Y + 8)
-                        listHolder.Size = UDim2.new(1, -4, 0, h)
-                        container.Size = UDim2.new(1, 0, 0, 46 + h)
-                    else
-                        container.Size = UDim2.new(1, 0, 0, 44)
-                    end
+                    AnimateDropdown(not expanded)
                 end)
 
                 table.insert(ThemeUpdaters, function()
@@ -1807,7 +1917,7 @@ function Library:CreateWindow(rawConfig)
                 bindBtn.MouseButton1Click:Connect(function()
                     listening = true
                     bindBtn.Text = "..."
-                    bindStroke.Color = Library.Theme.Accent
+                    TweenService:Create(bindStroke, TweenInfo.new(0.12), { Color = Library.Theme.Accent }):Play()
                 end)
 
                 UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -1816,12 +1926,12 @@ function Library:CreateWindow(rawConfig)
                             currentKey = input.KeyCode
                             listening = false
                             bindBtn.Text = FormatKey(currentKey)
-                            bindStroke.Color = Library.Theme.Stroke
+                            TweenService:Create(bindStroke, TweenInfo.new(0.12), { Color = Library.Theme.Stroke }):Play()
                         elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.MouseButton2 or input.UserInputType == Enum.UserInputType.MouseButton3 then
                             currentKey = input.UserInputType
                             listening = false
                             bindBtn.Text = FormatKey(currentKey)
-                            bindStroke.Color = Library.Theme.Stroke
+                            TweenService:Create(bindStroke, TweenInfo.new(0.12), { Color = Library.Theme.Stroke }):Play()
                         end
                         return
                     end
@@ -2036,7 +2146,9 @@ function Library:CreateWindow(rawConfig)
 
                 swatchBtn.MouseButton1Click:Connect(function()
                     openPicker = not openPicker
-                    wrapper.Size = UDim2.new(1, 0, 0, openPicker and 138 or 26)
+                    TweenService:Create(wrapper, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                        Size = UDim2.new(1, 0, 0, openPicker and 138 or 26)
+                    }):Play()
                 end)
 
                 table.insert(ThemeUpdaters, function()
@@ -2172,8 +2284,8 @@ function Library:CreateWindow(rawConfig)
             end
 
             function Controls:AddThemeManager(defaultPreset)
-                local presetNames = { "Neverlose", "Lime", "Rose", "Purple" }
-                local chosenPreset = tostring(defaultPreset or "Neverlose")
+                local presetNames = { "Violet", "Blade", "Sketch", "Cloudy", "Lime" }
+                local chosenPreset = tostring(defaultPreset or "Violet")
 
                 self:AddDropdown({
                     Name = "Theme Preset",
@@ -2210,6 +2322,13 @@ function Library:CreateWindow(rawConfig)
         function Tab:AddSection(rawArg)
             local c = type(rawArg) == "table" and NormalizeConfig(rawArg) or { Name = rawArg }
             local sectionTitle = tostring(Pick(c, { "Name", "Title", "Text" }, "Section"))
+
+            if not tabObj.FirstSection then
+                tabObj.FirstSection = sectionTitle
+                if Page.Visible then
+                    ActiveTitle.Text = FormatBreadcrumb(name, tabObj.FirstSection)
+                end
+            end
 
             local sectionFrame = Create("Frame", {
                 Size = UDim2.new(1, 0, 0, 0),
