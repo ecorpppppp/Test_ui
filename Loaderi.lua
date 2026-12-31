@@ -95,7 +95,7 @@ local function MakeIcon(parent, iconName, sizePx, color, pos)
 end
 
 local function MakeSmoothDraggable(handle, target, smoothness)
-    smoothness = smoothness or 18
+    smoothness = smoothness or 22
     local dragging = false
     local dragStart, targetStart
     local desiredPos = target.Position
@@ -173,11 +173,14 @@ function Library:CreateWindow(config)
         Parent = parentGui
     })
 
+    local defaultOpenPos = UDim2.new(0.5, -size.X.Offset / 2, 0.5, -size.Y.Offset / 2)
+    local pillDefaultPos = UDim2.new(0.5, -76, 0, 10)
+
     -- Main Window
     local Main = Create("Frame", {
         Name = "Main",
         Size = size,
-        Position = UDim2.new(0.5, -size.X.Offset / 2, 0.5, -size.Y.Offset / 2),
+        Position = defaultOpenPos,
         BackgroundColor3 = self.Theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -187,14 +190,14 @@ function Library:CreateWindow(config)
     Create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = Main })
     Create("UIStroke", { Color = self.Theme.Stroke, Thickness = 1, Parent = Main })
 
-    local mainScale = Create("UIScale", { Scale = showLoader and 0.94 or 1, Parent = Main })
-    local setMainPos = MakeSmoothDraggable(Main, Main, 20)
+    local mainScale = Create("UIScale", { Scale = showLoader and 0.92 or 1, Parent = Main })
+    local setMainPos = MakeSmoothDraggable(Main, Main, 24)
 
     -- Minimized Pill
     local MiniPill = Create("TextButton", {
         Name = "MiniPill",
         Size = UDim2.new(0, 152, 0, 30),
-        Position = UDim2.new(0.5, -76, 0, 10),
+        Position = pillDefaultPos,
         BackgroundColor3 = self.Theme.Background,
         Text = "",
         AutoButtonColor = false,
@@ -203,8 +206,8 @@ function Library:CreateWindow(config)
     })
     Create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = MiniPill })
     Create("UIStroke", { Color = self.Theme.Stroke, Thickness = 1, Parent = MiniPill })
-    local pillScale = Create("UIScale", { Scale = 0.9, Parent = MiniPill })
-    MakeSmoothDraggable(MiniPill, MiniPill, 20)
+    local pillScale = Create("UIScale", { Scale = 0.85, Parent = MiniPill })
+    MakeSmoothDraggable(MiniPill, MiniPill, 24)
 
     local dot = Create("Frame", {
         Size = UDim2.new(0, 7, 0, 7),
@@ -227,37 +230,47 @@ function Library:CreateWindow(config)
         Parent = MiniPill
     })
 
+    -- Snappy expand/collapse anchored from MiniPill position
     local isAnimatingToggle = false
     local function SetWindowOpen(open)
         if isAnimatingToggle then return end
         isAnimatingToggle = true
 
         if open then
+            local origin = MiniPill.Position
             pillScale.Scale = 1
-            local outTween = TweenService:Create(pillScale, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.88 })
-            outTween:Play()
-            outTween.Completed:Connect(function()
+            local shrinkPill = TweenService:Create(pillScale, TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.75 })
+            shrinkPill:Play()
+            shrinkPill.Completed:Connect(function()
                 MiniPill.Visible = false
-                setMainPos(UDim2.new(0.5, -size.X.Offset / 2, 0.5, -size.Y.Offset / 2))
-                mainScale.Scale = 0.94
+                setMainPos(origin)
+                mainScale.Scale = 0.25
                 Main.Visible = true
-                local inTween = TweenService:Create(mainScale, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
-                inTween:Play()
-                inTween.Completed:Connect(function()
+
+                local grow = TweenService:Create(mainScale, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
+                local slide = TweenService:Create(Main, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = defaultOpenPos })
+                setMainPos(defaultOpenPos)
+                grow:Play()
+                slide:Play()
+                grow.Completed:Connect(function()
                     isAnimatingToggle = false
                 end)
             end)
         else
             mainScale.Scale = 1
-            local outTween = TweenService:Create(mainScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.94 })
-            outTween:Play()
-            outTween.Completed:Connect(function()
+            local shrinkMain = TweenService:Create(mainScale, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.25 })
+            local toPill = TweenService:Create(Main, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = pillDefaultPos })
+            shrinkMain:Play()
+            toPill:Play()
+            shrinkMain.Completed:Connect(function()
                 Main.Visible = false
-                pillScale.Scale = 0.88
+                setMainPos(defaultOpenPos)
+                MiniPill.Position = pillDefaultPos
+                pillScale.Scale = 0.75
                 MiniPill.Visible = true
-                local inTween = TweenService:Create(pillScale, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
-                inTween:Play()
-                inTween.Completed:Connect(function()
+                local popPill = TweenService:Create(pillScale, TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
+                popPill:Play()
+                popPill.Completed:Connect(function()
                     isAnimatingToggle = false
                 end)
             end)
@@ -268,7 +281,7 @@ function Library:CreateWindow(config)
         SetWindowOpen(true)
     end)
 
-    -- Compact Sidebar
+    -- Sidebar
     local sidebarWidth = 142
     local Sidebar = Create("Frame", {
         Name = "Sidebar",
@@ -397,8 +410,7 @@ function Library:CreateWindow(config)
         Parent = ContentArea
     })
 
-    -- Properly centered icon holder on left of active tab title
-    local ActiveIconHolder, ActiveIconImg = MakeIcon(
+    local _, ActiveIconImg = MakeIcon(
         Header,
         "home",
         14,
@@ -459,7 +471,6 @@ function Library:CreateWindow(config)
         SetWindowOpen(false)
     end)
 
-    -- PageHost with left/right breathing room so groupboxes never touch or clip edges
     local PageHost = Create("Frame", {
         Size = UDim2.new(1, -28, 1, -48),
         Position = UDim2.new(0, 14, 0, 44),
@@ -480,7 +491,7 @@ function Library:CreateWindow(config)
         end
     }
 
-    -- Startup Loader Card (matches screenshot 2)
+    -- Startup Loader
     if showLoader then
         local loaderW, loaderH = 380, 190
         local LoaderCard = Create("Frame", {
@@ -586,33 +597,33 @@ function Library:CreateWindow(config)
 
         task.spawn(function()
             local milestones = {
-                { pct = 35, step = 1, waitTime = 0.25 },
-                { pct = 70, step = 2, waitTime = 0.25 },
-                { pct = 85, step = 3, waitTime = 0.25 },
-                { pct = 100, step = 3, waitTime = 0.2 }
+                { pct = 35, step = 1, waitTime = 0.22 },
+                { pct = 70, step = 2, waitTime = 0.22 },
+                { pct = 85, step = 3, waitTime = 0.22 },
+                { pct = 100, step = 3, waitTime = 0.18 }
             }
             for _, m in ipairs(milestones) do
                 pctLabel.Text = tostring(m.pct) .. "%"
-                TweenService:Create(barFill, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                TweenService:Create(barFill, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
                     Size = UDim2.new(m.pct / 100, 0, 1, 0)
                 }):Play()
                 if stepRows[m.step] then
-                    TweenService:Create(stepRows[m.step].Icon, TweenInfo.new(0.15), { ImageTransparency = 0 }):Play()
+                    TweenService:Create(stepRows[m.step].Icon, TweenInfo.new(0.14), { ImageTransparency = 0 }):Play()
                     stepRows[m.step].Label.TextColor3 = Library.Theme.Text
                 end
                 task.wait(m.waitTime)
             end
 
-            local fadeOut = TweenService:Create(LoaderCard, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            local fadeOut = TweenService:Create(LoaderCard, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
                 Size = UDim2.new(0, loaderW, 0, 0)
             })
             fadeOut:Play()
             fadeOut.Completed:Wait()
             LoaderCard:Destroy()
 
-            mainScale.Scale = 0.94
+            mainScale.Scale = 0.92
             Main.Visible = true
-            TweenService:Create(mainScale, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+            TweenService:Create(mainScale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
                 Scale = 1
             }):Play()
         end)
@@ -762,9 +773,9 @@ function Library:CreateWindow(config)
                 Create("UIStroke", { Color = Library.Theme.Stroke, Thickness = 1, Parent = btn })
 
                 btn.MouseButton1Click:Connect(function()
-                    TweenService:Create(btn, TweenInfo.new(0.08), { BackgroundColor3 = Library.Theme.Surface }):Play()
-                    task.wait(0.08)
-                    TweenService:Create(btn, TweenInfo.new(0.08), { BackgroundColor3 = Library.Theme.Background }):Play()
+                    TweenService:Create(btn, TweenInfo.new(0.07), { BackgroundColor3 = Library.Theme.Surface }):Play()
+                    task.wait(0.07)
+                    TweenService:Create(btn, TweenInfo.new(0.07), { BackgroundColor3 = Library.Theme.Background }):Play()
                     callback()
                 end)
 
@@ -816,10 +827,10 @@ function Library:CreateWindow(config)
 
                 track.MouseButton1Click:Connect(function()
                     state = not state
-                    TweenService:Create(track, TweenInfo.new(0.12), {
+                    TweenService:Create(track, TweenInfo.new(0.11), {
                         BackgroundColor3 = state and Library.Theme.Accent or Color3.fromRGB(54, 54, 54)
                     }):Play()
-                    TweenService:Create(knob, TweenInfo.new(0.12), {
+                    TweenService:Create(knob, TweenInfo.new(0.11), {
                         Position = state and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6),
                         BackgroundColor3 = state and Color3.fromRGB(14, 14, 14) or Library.Theme.Text
                     }):Play()
@@ -942,16 +953,40 @@ function Library:CreateWindow(config)
             table.insert(tabObj.Searchables, { Inst = secHeader, Key = sectionTitle })
 
             local currentRow = nil
-            local currentRowCount = 0
+            local rowBoxes = {}
+            local rowColumns = 2
+
+            local function ReflowRow()
+                if not currentRow or #rowBoxes == 0 then return end
+                local availW = PageHost.AbsoluteSize.X - 6
+                if availW <= 0 then
+                    availW = size.X.Offset - sidebarWidth - 34
+                end
+                local cols = math.max(1, rowColumns)
+                local gap = 8
+                local boxW = math.floor((availW - gap * (cols - 1)) / cols)
+
+                local maxBoxH = 0
+                for _, b in ipairs(rowBoxes) do
+                    b.Size = UDim2.new(0, boxW, 0, b.HolderLayout.AbsoluteContentSize.Y + 34)
+                    if b.Frame.Size.Y.Offset > maxBoxH then
+                        maxBoxH = b.Frame.Size.Y.Offset
+                    end
+                end
+                currentRow.Size = UDim2.new(1, 0, 0, maxBoxH)
+            end
+
+            PageHost:GetPropertyChangedSignal("AbsoluteSize"):Connect(ReflowRow)
 
             local Section = BuildControls(sectionFrame, sectionTitle)
 
             function Section:AddGroupbox(boxTitle, columns)
                 columns = math.max(1, columns or 2)
-                if not currentRow or currentRowCount >= columns then
+                if not currentRow or #rowBoxes >= columns or rowColumns ~= columns then
+                    rowColumns = columns
+                    rowBoxes = {}
                     currentRow = Create("Frame", {
-                        Size = UDim2.new(1, 0, 0, 0),
-                        AutomaticSize = Enum.AutomaticSize.Y,
+                        Size = UDim2.new(1, 0, 0, 100),
                         BackgroundTransparency = 1,
                         Parent = sectionFrame
                     })
@@ -961,17 +996,10 @@ function Library:CreateWindow(config)
                         SortOrder = Enum.SortOrder.LayoutOrder,
                         Parent = currentRow
                     })
-                    currentRowCount = 0
                 end
-                currentRowCount += 1
-
-                -- Exact scale math with padding deduction so boxes never squish or overflow
-                local gapTotal = 8 * (columns - 1)
-                local widthScale = (1 - (gapTotal / 390)) / columns
 
                 local box = Create("Frame", {
-                    Size = UDim2.new(widthScale, 0, 0, 0),
-                    AutomaticSize = Enum.AutomaticSize.Y,
+                    Size = UDim2.new(0, 180, 0, 100),
                     BackgroundColor3 = Library.Theme.Groupbox,
                     BorderSizePixel = 0,
                     Parent = currentRow
@@ -995,16 +1023,18 @@ function Library:CreateWindow(config)
                 local holder = Create("Frame", {
                     Size = UDim2.new(1, -16, 0, 0),
                     Position = UDim2.new(0, 8, 0, 26),
-                    AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
                     Parent = box
                 })
-                Create("UIListLayout", {
+                local holderLayout = Create("UIListLayout", {
                     Padding = UDim.new(0, 5),
                     SortOrder = Enum.SortOrder.LayoutOrder,
                     Parent = holder
                 })
-                Create("UIPadding", { PaddingBottom = UDim.new(0, 8), Parent = holder })
+
+                table.insert(rowBoxes, { Frame = box, HolderLayout = holderLayout })
+                holderLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(ReflowRow)
+                ReflowRow()
 
                 table.insert(tabObj.Searchables, { Inst = box, Key = sectionTitle .. " " .. boxTitle })
 
